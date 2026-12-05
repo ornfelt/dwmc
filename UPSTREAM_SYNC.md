@@ -6,9 +6,9 @@ Source: the user's dwm fork, `~/.config/dwm` `master` (<https://github.com/ornfe
 Specification: dwmr, `~/Code2/Rust/dwmr` - its `UPSTREAM_SYNC.md` decides each row first.
 Baseline: `723a850` - Status bar font Propo, start dwmblocks with sb-start (2026-10-31), dwmr `ffeda55`, dwmc `6a21ee1`.
 Everything up to and including the baseline was ported before this ledger existed.
-High-water mark: `723a850` `Status bar font Propo, start dwmblocks with sb-start` (the baseline; no rows yet)
-dwm HEAD when last checked: `723a850` `Status bar font Propo, start dwmblocks with sb-start` (2026-11-02)
-Remaining: `0` (`pending` and `asked` rows; `0` of them wait on dwmr)
+High-water mark: `0884371` `update upstream sync ledger` (every row up to and including this one is decided)
+dwm HEAD when last checked: `1f871ba` `update upstream sync ledger` (2026-12-05)
+Remaining: `16` (`pending` and `asked` rows; `0` of them wait on dwmr)
 
 Statuses: `pending` (not looked at yet, or waiting on dwmr), `ported` (the change carried over
 1:1), `adapted` (ported, but reshaped - by dwmr, or for dwmc), `partial` (part ported, part
@@ -31,6 +31,29 @@ commits dwmc decided itself.
 
 | # | Date | dwm commit | Origin | Kind | Subject | dwmr | Status | Handling | dwmc commit | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2026-11-06 | `cd7786d` | own | code | Window title in the bar after the layout symbol, mod-ctrl-w toggles it | ported d29cfe8 | ported | as-is | `790b2f1` | Ported by hand before this ledger had rows (found by subject, no trailer): drawbar draws the selected window's name while `showtitle` is set, `toggletitle` flips it on all monitors, propertynotify redraws; `showtitle` in config.def.h and config/config.h, dwmc.1/README. |
+| 2 | 2026-11-08 | `b02c775` | own | code | Shorten long window titles in the bar, mod-ctrl-shift-w toggles it | ported b7ef526 | ported | as-is | `54db489` | Ported by hand before this ledger had rows (found by subject, no trailer): `shortentitle()` in util.c, config.h variables `shorttitle`/`titlehead`/`titletail`, func `toggleshorttitle`; dwmr's 1..=255 load-time check is a runtime one (the variables are not constant expressions), unit test in test.c. |
+| 3 | 2026-11-15 | `746b6a7` | own | code | focusonnetactive: a _NET_ACTIVE_WINDOW request from a pager or tool shows the window's tag and focuses it | ported 5a0382e | ported | as-is | `ad61969` | Ported by hand before this ledger had rows (found by subject, no trailer): clientmessage `_NET_ACTIVE_WINDOW` with source 2 views and focuses, else urgency hint; dwmc.1/README. |
+| 4 | 2026-12-02 | `03770bc` | own | housekeeping | update skill file for syncing upstream: one commit line per tip of the high-water mark | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's own `dwm-upstream-sync` skill file (dwmc's skill got the same rule in 95a089e). |
+| 5 | 2026-12-05 | `2d84224` | own | housekeeping | update upstream sync ledger | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's sync ledger. |
+| 6 | 2026-12-05 | `96c200b` | suckless | code | check and restrict size hint values | ported 6f70878 | ported | as-is | `3d5c55d` | updatesizehints: base/inc/max/min clamped with `MAX(0, ..)`, aspect only with positive min_aspect.x and max_aspect.y - dwm's hunk unchanged. In dwmc undefined behaviour: the repro's base_width near INT_MIN overflowed applysizehints' `*w -= c->basew` (UBSan, verified in Xvfb); geometry now as dwmr's. |
+| 7 | 2026-12-05 | `0884371` | own | housekeeping | update upstream sync ledger | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's sync ledger. |
+| 8 | 2026-12-05 | `5137958` | suckless | code | ignore malformed ConfigureNotify with width or height <= 0 | ported 39f8e09 | pending | - | - | |
+| 9 | 2026-12-05 | `e6739b5` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 10 | 2026-12-05 | `26b2d3a` | suckless | code | properly NUL terminate ltsymbol | skipped - | pending | - | - | |
+| 11 | 2026-12-05 | `1bec41a` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 12 | 2026-12-05 | `92becfc` | suckless | code | fix a possible memory leak if a list is empty for XmbTextPropertyToTextList | ported f434e4f | pending | - | - | |
+| 13 | 2026-12-05 | `b920675` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 14 | 2026-12-05 | `fc13f34` | suckless | code | check return value of XGetModifierMapping | skipped - | pending | - | - | |
+| 15 | 2026-12-05 | `9317eb9` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 16 | 2026-12-05 | `e225308` | suckless | code | print an error if fork failed (resource / process limits) | ported a410f22 | pending | - | - | |
+| 17 | 2026-12-05 | `bda91c5` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 18 | 2026-12-05 | `8bb73be` | suckless | code | support spawning dmenu with more than 10 monitors | skipped - | pending | - | - | |
+| 19 | 2026-12-05 | `c4a5ec2` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 20 | 2026-12-05 | `583a078` | suckless | code | setlayout: NUL terminate ltsymbol | skipped - | pending | - | - | |
+| 21 | 2026-12-05 | `8f71e48` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 22 | 2026-12-05 | `cf3e00e` | suckless | code | replace strncpy with snprintf() | skipped - | pending | - | - | |
+| 23 | 2026-12-05 | `1f871ba` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
 
 ## Special handling
 
