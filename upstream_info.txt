@@ -1,2 +1,2 @@
 dwm
-  commit 5137958a69bd5fe12b9aa37253b1f76698d65f4d
+  commit bda91c587c267f68b9305ebb19687ab4e277e2be
