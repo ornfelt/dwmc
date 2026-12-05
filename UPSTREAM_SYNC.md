@@ -6,9 +6,9 @@ Source: the user's dwm fork, `~/.config/dwm` `master` (<https://github.com/ornfe
 Specification: dwmr, `~/Code2/Rust/dwmr` - its `UPSTREAM_SYNC.md` decides each row first.
 Baseline: `723a850` - Status bar font Propo, start dwmblocks with sb-start (2026-10-31), dwmr `ffeda55`, dwmc `6a21ee1`.
 Everything up to and including the baseline was ported before this ledger existed.
-High-water mark: `bda91c5` `update upstream sync ledger` (every row up to and including this one is decided)
+High-water mark: `1f871ba` `update upstream sync ledger` (every row up to and including this one is decided)
 dwm HEAD when last checked: `1f871ba` `update upstream sync ledger` (2026-12-05)
-Remaining: `6` (`pending` and `asked` rows; `0` of them wait on dwmr)
+Remaining: `0` (`pending` and `asked` rows; `0` of them wait on dwmr)
 
 Statuses: `pending` (not looked at yet, or waiting on dwmr), `ported` (the change carried over
 1:1), `adapted` (ported, but reshaped - by dwmr, or for dwmc), `partial` (part ported, part
@@ -48,12 +48,12 @@ commits dwmc decided itself.
 | 15 | 2026-12-05 | `9317eb9` | own | housekeeping | update upstream sync ledger | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's sync ledger. |
 | 16 | 2026-12-05 | `e225308` | suckless | code | print an error if fork failed (resource / process limits) | ported a410f22 | ported | as-is | `99d5ee9` | spawn: `fork()` returning -1 prints `dwmc: fork failed: <strerror> (os error <n>)` and returns - dwmr's message (Rust's `io::Error` adds the os error, like dwmc's `die()`), not dwm's bare strerror; verified in Xvfb with RLIMIT_NPROC lowered, same line as dwmr. |
 | 17 | 2026-12-05 | `bda91c5` | own | housekeeping | update upstream sync ledger | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's sync ledger. |
-| 18 | 2026-12-05 | `8bb73be` | suckless | code | support spawning dmenu with more than 10 monitors | skipped - | pending | - | - | |
-| 19 | 2026-12-05 | `c4a5ec2` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
-| 20 | 2026-12-05 | `583a078` | suckless | code | setlayout: NUL terminate ltsymbol | skipped - | pending | - | - | |
-| 21 | 2026-12-05 | `8f71e48` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
-| 22 | 2026-12-05 | `cf3e00e` | suckless | code | replace strncpy with snprintf() | skipped - | pending | - | - | |
-| 23 | 2026-12-05 | `1f871ba` | own | housekeeping | update upstream sync ledger | skipped - | pending | - | - | |
+| 18 | 2026-12-05 | `8bb73be` | suckless | code | support spawning dmenu with more than 10 monitors | skipped - | ported | needed | `3aac9f2` | Parity gap: dwmr skipped it as already in dwmr (spawn writes the monitor number as a string), but dwmc kept dwm's `dmenumon[2]`, so `snprintf` cut "10" to "1". `dmenumon[8]` in config.def.h, config/config.h and the user's config (identical to the shipped one); spawn already used `snprintf`. Verified in Xvfb with 11 heads: `-m 10` like dwmr. |
+| 19 | 2026-12-05 | `c4a5ec2` | own | housekeeping | update upstream sync ledger | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's sync ledger. |
+| 20 | 2026-12-05 | `583a078` | suckless | code | setlayout: NUL terminate ltsymbol | skipped - | skipped | as-is | - | already in dwmc (setlayout): `truncate_utf8(selmon->ltsymbol, .., sizeof selmon->ltsymbol)` always terminates (dwmr: not applicable (rust)). |
+| 21 | 2026-12-05 | `8f71e48` | own | housekeeping | update upstream sync ledger | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's sync ledger. |
+| 22 | 2026-12-05 | `cf3e00e` | suckless | code | replace strncpy with snprintf() | skipped - | skipped | as-is | - | already in dwmc: no `strncpy` left - arrangemon/createmon/setlayout and gettextprop copy with `truncate_utf8` (snprintf-like, terminated, no padding, cut at a UTF-8 boundary as dwmr does), and gettextprop clears `text` up front (dwmr: not applicable (rust)). |
+| 23 | 2026-12-05 | `1f871ba` | own | housekeeping | update upstream sync ledger | skipped - | skipped | as-is | - | housekeeping (follows dwmr): dwm's sync ledger. |
 
 ## Special handling
 
@@ -62,6 +62,11 @@ commits dwmc decided itself.
   gettextprop has freed the list whenever `XmbTextPropertyToTextList` succeeds since the port
   (6537c5a) - a C-only leak fix made then, when dwmr still leaked like dwm. Since f434e4f both
   behave the same.
+- Row 18, `8bb73be` (support spawning dmenu with more than 10 monitors): `needed`. dwmr skipped
+  it as `already in dwmr` - its spawn puts `selmon.num.to_string()` after `-m`, so any monitor
+  number fits. dwmc still had dwm's `static char dmenumon[2]`, where spawn's `snprintf` cut
+  monitor 10 to `1`: a parity gap, closed by porting dwm's `dmenumon[8]` (config.def.h,
+  config/config.h, `~/.config/dwmc/config.h`). dwmc commit 3aac9f2, no dwmr commit.
 
 ## Flagged
 
