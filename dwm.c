@@ -2599,13 +2599,20 @@ spawn(const Arg *arg)
 	char *const *argv = (char *const *)arg->v;
 	char *script, *shargv[] = { "/bin/sh", "-c", NULL, NULL, NULL };
 	int err;
+	pid_t pid;
 
 	/* an empty command runs nothing */
 	if (!argv || !argv[0])
 		return;
 	if (arg->v == dmenucmd) /* the argument after "-m": the selected monitor */
 		snprintf(dmenumon, sizeof dmenumon, "%d", selmon->num);
-	if (fork() == 0) {
+
+	if ((pid = fork()) == -1) {
+		err = errno;
+		fprintf(stderr, "dwmc: fork failed: %s (os error %d)\n", strerror(err), err);
+		return;
+	}
+	if (pid == 0) {
 		if (dpy)
 			close(ConnectionNumber(dpy));
 		setsid();
