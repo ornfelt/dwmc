@@ -3,7 +3,7 @@
 Maintained by the `dwmc-upstream-sync` skill. A hint, not the source of truth - the code is.
 
 Source: the user's dwm fork, `~/.config/dwm` `master` (<https://github.com/ornfelt/dwm>).
-Specification: dwmr, `~/Code2/Rust/dwmr` - its `UPSTREAM_SYNC.md` decides each row first.
+Specification: dwmr, `~/dev/rs/dwmr` - its `UPSTREAM_SYNC.md` decides each row first.
 Baseline: `723a850` - Status bar font Propo, start dwmblocks with sb-start (2026-10-31), dwmr `ffeda55`, dwmc `6a21ee1`.
 Everything up to and including the baseline was ported before this ledger existed.
 High-water mark: `1f871ba` `update upstream sync ledger` (every row up to and including this one is decided)

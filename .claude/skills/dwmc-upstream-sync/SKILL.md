@@ -7,7 +7,7 @@ argument-hint: "[empty means every remaining commit within the run budget, or: s
 
 # Sync dwm commits into dwmc
 
-dwmc (`~/Code2/C/dwmc`, branch `main`, remote `origin` = `https://github.com/ornfelt/dwmc`) is
+dwmc (`~/dev/c/dwmc`, branch `main`, remote `origin` = `https://github.com/ornfelt/dwmc`) is
 the C port of dwmr, which is itself the Rust port of the user's patched dwm. The **source** of this
 sync is that dwm, and dwmr is the **specification** dwmc follows:
 
@@ -15,8 +15,8 @@ sync is that dwm, and dwmr is the **specification** dwmc follows:
 | --- | --- |
 | Source repo | `~/.config/dwm` (branch `master`, `https://github.com/ornfelt/dwm`) - the user's patched dwm, suckless dwm 6.8 plus patches and config |
 | How it gets suckless fixes | its own `dwm-upstream-sync` skill lands suckless dwm commits there, with their upstream subject |
-| Specification | dwmr, `~/Code2/Rust/dwmr`: its `UPSTREAM_SYNC.md` decides each dwm commit first, and its commit for that dwm commit is what dwmc ports |
-| Read with | `git -C ~/.config/dwm ...` and `git -C ~/Code2/Rust/dwmr ...` - no remotes are added |
+| Specification | dwmr, `~/dev/rs/dwmr`: its `UPSTREAM_SYNC.md` decides each dwm commit first, and its commit for that dwm commit is what dwmc ports |
+| Read with | `git -C ~/.config/dwm ...` and `git -C ~/dev/rs/dwmr ...` - no remotes are added |
 
 **Read before porting anything:**
 
@@ -24,9 +24,9 @@ sync is that dwm, and dwmr is the **specification** dwmc follows:
   priorities (never crash, never leak, no allocation in the event path, minimal suckless C,
   fidelity to dwmr), the file layout, config.def.h / config/config.h, the Rust-to-C translation
   rules, the scope guard, the verification and the commit rules.
-- `~/Code2/Rust/dwmr/.claude/skills/dwmr-dev/SKILL.md` - how dwmr represents dwm, so a dwmr
+- `~/dev/rs/dwmr/.claude/skills/dwmr-dev/SKILL.md` - how dwmr represents dwm, so a dwmr
   commit can be read back into dwm's C.
-- `~/Code2/Rust/dwmr/.claude/skills/dwmr-upstream-sync/SKILL.md` - how dwmr decides whether a dwm
+- `~/dev/rs/dwmr/.claude/skills/dwmr-upstream-sync/SKILL.md` - how dwmr decides whether a dwm
   commit belongs in the port (its section 4 and "dwmr's deliberate differences"), the ledger
   format, and the skip reasons this skill reads.
 
@@ -40,8 +40,8 @@ section 4). Every dwm commit still gets a row, so `UPSTREAM_SYNC.md` always show
 and why the rest was not.
 
 **Scope guard** (dwmc-port's, plus the user's config copy): write only inside
-`~/Code2/C/dwmc`, plus `~/.config/dwmc/config.h` under the rule in section 5. **Never edit**
-`~/.config/dwm`, `~/Code2/Rust/dwmr` or `~/.config/dwmr`. If dwmr or dwm looks wrong, port it right
+`~/dev/c/dwmc`, plus `~/.config/dwmc/config.h` under the rule in section 5. **Never edit**
+`~/.config/dwm`, `~/dev/rs/dwmr` or `~/.config/dwmr`. If dwmr or dwm looks wrong, port it right
 for dwmc when it is a crash or leak, otherwise faithfully, and flag it (see "Flagged").
 
 ## Arguments
@@ -64,16 +64,16 @@ for dwmc when it is a crash or leak, otherwise faithfully, and flag it (see "Fla
 ## 1. Make sure the trees are ready
 
 ```bash
-cd ~/Code2/C/dwmc
+cd ~/dev/c/dwmc
 git status --short             # must be clean before starting - otherwise stop and ask
 git -C ~/.config/dwm log -1 --format='%h %cs %s' master    # the source's current HEAD
-git -C ~/Code2/Rust/dwmr status --short                     # report if dirty; read only committed state
+git -C ~/dev/rs/dwmr status --short                     # report if dirty; read only committed state
 ```
 
 Only **committed** history counts, in both `~/.config/dwm` (local `master`) and dwmr (local
-`main`). dwmr's ledger is read from its commit: `git -C ~/Code2/Rust/dwmr show
+`main`). dwmr's ledger is read from its commit: `git -C ~/dev/rs/dwmr show
 main:UPSTREAM_SYNC.md`. If dwmr has no ledger yet, every row here waits on dwmr: say so and
-suggest running `/dwmr-upstream-sync` in `~/Code2/Rust/dwmr` first.
+suggest running `/dwmr-upstream-sync` in `~/dev/rs/dwmr` first.
 
 ## 2. The baseline
 
@@ -105,7 +105,7 @@ Shape:
 Maintained by the `dwmc-upstream-sync` skill. A hint, not the source of truth - the code is.
 
 Source: the user's dwm fork, `~/.config/dwm` `master` (<https://github.com/ornfelt/dwm>).
-Specification: dwmr, `~/Code2/Rust/dwmr` - its `UPSTREAM_SYNC.md` decides each row first.
+Specification: dwmr, `~/dev/rs/dwmr` - its `UPSTREAM_SYNC.md` decides each row first.
 Baseline: `723a850` - Status bar font Propo, start dwmblocks with sb-start (2026-10-31), dwmr `ffeda55`, dwmc `6a21ee1`.
 Everything up to and including the baseline was ported before this ledger existed.
 High-water mark: `<sha>` `<subject>` (every row up to and including this one is decided)
@@ -256,7 +256,7 @@ For each commit in the work list:
 
 1. **Decide** per section 4. A skip needs no dwmc commit: fill in the row, then move on (it is
    committed with the next ledger commit).
-2. **Read both diffs**: dwmr's commit (`git -C ~/Code2/Rust/dwmr show <dwmr commit>`) is *what*
+2. **Read both diffs**: dwmr's commit (`git -C ~/dev/rs/dwmr show <dwmr commit>`) is *what*
    to do - its logic, its deviations from the dwm diff, its config values, its docs and tests. The
    dwm commit (`git -C ~/.config/dwm show <sha>`) is *how it looks in C* - dwmc's dwm.c reads like
    dwm.c, so take dwm's hunks as the starting point and bring them to what dwmr does. Where they
@@ -345,13 +345,13 @@ named after the dwmr follow-up when there is one, or for what it does
 place. For a commit not ported yet (`asked`, `skipped`), replay ports it per this section.
 
 To find dwmr follow-ups dwmc has not caught up with:
-`git -C ~/Code2/Rust/dwmr log --format='%h %s' --grep='^dwm-commit: ' main` lists every dwmr
+`git -C ~/dev/rs/dwmr log --format='%h %s' --grep='^dwm-commit: ' main` lists every dwmr
 sync commit; one whose sha is not in any dwmc `dwmr-commit:` trailer is missing here.
 
 ## How much per run
 
 One dwm commit at a time - one dwmc commit (plus its ledger commit) per ported dwm commit - until
-roughly **500 changed lines** of dwmr diff have been ported in the run (`git -C ~/Code2/Rust/dwmr
+roughly **500 changed lines** of dwmr diff have been ported in the run (`git -C ~/dev/rs/dwmr
 show --numstat <dwmr commit>`, not counting `UPSTREAM_SYNC.md`), or stop earlier at a logical
 point: a question for the user, a row that waits on dwmr, a large commit better done in its own
 run, or a group of related commits just completed. Do not stop in the middle of such a group

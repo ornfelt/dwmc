@@ -1,6 +1,6 @@
 ---
 name: dwmc-port
-description: Port dwmr and dwmblocksr (the Rust ports of dwm and dwmblocks) back to C, as dwmc in Code2/C/dwmc and dwmblocksc in Code2/C/dwmblocksc. Both are configured through compiled-in headers like the originals (config.h, blocks.h), not TOML. Scaffolds both repos, then ports the next slice of Rust files to minimal, fast, crash-free and leak-free C - or, with no argument, finds where the port left off and continues it.
+description: Port dwmr and dwmblocksr (the Rust ports of dwm and dwmblocks) back to C, as dwmc in dev/c/dwmc and dwmblocksc in dev/c/dwmblocksc. Both are configured through compiled-in headers like the originals (config.h, blocks.h), not TOML. Scaffolds both repos, then ports the next slice of Rust files to minimal, fast, crash-free and leak-free C - or, with no argument, finds where the port left off and continues it.
 disable-model-invocation: true
 argument-hint: "[setup, continue, dwmblocksc, skeleton <file>, implement <file>, review <file>, or a Rust file / function - empty means continue where the port left off]"
 ---
@@ -11,8 +11,8 @@ The goal is two C programs that behave **exactly** like the Rust ones:
 
 | Rust source (read-only)                | C target (written by this skill) | executable   | user config                                   |
 | -------------------------------------- | -------------------------------- | ------------ | --------------------------------------------- |
-| `$code_root_dir/Code2/Rust/dwmr`       | `/home/jonas/Code2/C/dwmc`       | `dwmc`       | `$HOME/.config/dwmc/config.h` (compiled in)   |
-| `$code_root_dir/Code2/Rust/dwmblocksr` | `/home/jonas/Code2/C/dwmblocksc` | `dwmblocksc` | `$HOME/.config/dwmblocksc/blocks.h` (compiled in) |
+| `$code_root_dir/dev/rs/dwmr`       | `/home/jonas/dev/c/dwmc`       | `dwmc`       | `$HOME/.config/dwmc/config.h` (compiled in)   |
+| `$code_root_dir/dev/rs/dwmblocksr` | `/home/jonas/dev/c/dwmblocksc` | `dwmblocksc` | `$HOME/.config/dwmblocksc/blocks.h` (compiled in) |
 
 (`code_root_dir` is `/home/jonas`; use absolute paths, the trees are not reachable from each other
 by a short relative path.)
@@ -33,8 +33,8 @@ messages) are not ported, and no TOML parser is used anywhere.
 Read both Rust skills before the first run of a session - they describe the programs being ported
 and every decision the Rust made:
 
-- `$code_root_dir/Code2/Rust/dwmr/.claude/skills/dwmr-dev/SKILL.md`
-- `$code_root_dir/Code2/Rust/dwmblocksr/.claude/skills/dwmblocksr-dev/SKILL.md`
+- `$code_root_dir/dev/rs/dwmr/.claude/skills/dwmr-dev/SKILL.md`
+- `$code_root_dir/dev/rs/dwmblocksr/.claude/skills/dwmblocksr-dev/SKILL.md`
 
 ## Priorities, in order
 
@@ -93,10 +93,10 @@ The same as dwmr's and dwmblocksr's, translated to what C needs:
 
 | What                                  | Where                                        | Role |
 | ------------------------------------- | -------------------------------------------- | ---- |
-| dwmr (Rust)                           | `$code_root_dir/Code2/Rust/dwmr`             | **the specification** for dwmc's behaviour |
+| dwmr (Rust)                           | `$code_root_dir/dev/rs/dwmr`             | **the specification** for dwmc's behaviour |
 | dwmr's `Config::default()`            | `dwmr/src/config.rs`                         | **the specification** for `config.def.h` |
 | dwmr's shipped config                 | `dwmr/config/config.toml`                    | **the specification** for `config/config.h` |
-| dwmblocksr (Rust)                     | `$code_root_dir/Code2/Rust/dwmblocksr`       | **the specification** for dwmblocksc |
+| dwmblocksr (Rust)                     | `$code_root_dir/dev/rs/dwmblocksr`       | **the specification** for dwmblocksc |
 | dwmblocksr's `Config::default()`      | `dwmblocksr/src/config.rs`                   | **the specification** for `blocks.def.h` |
 | dwmblocksr's shipped config           | `dwmblocksr/config/config.toml`              | **the specification** for `config/blocks.h` |
 | dwm 6.8 (C)                           | `~/Downloads/dwm`                            | C idiom and layout reference for dwm.c/drw.c/util.c/config.def.h |
@@ -112,9 +112,9 @@ from the Rust.
 
 ## Scope guard
 
-Write only inside `/home/jonas/Code2/C/dwmc` and `/home/jonas/Code2/C/dwmblocksc`, plus - only to
+Write only inside `/home/jonas/dev/c/dwmc` and `/home/jonas/dev/c/dwmblocksc`, plus - only to
 create them when absent - `~/.config/dwmc/config.h` and `~/.config/dwmblocksc/blocks.h` (see
-"Config"). **Never edit** `Code2/Rust/dwmr`, `Code2/Rust/dwmblocksr`, `~/Downloads/dwm`,
+"Config"). **Never edit** `dev/rs/dwmr`, `dev/rs/dwmblocksr`, `~/Downloads/dwm`,
 `~/.config/dwm`, `~/.config/dwmblocks`, `~/.config/dwmr` or `~/.config/dwmblocksr`. If the Rust
 looks wrong, port it faithfully and say so in the summary instead of fixing it on either side.
 Never make backup copies of config files.
@@ -146,8 +146,8 @@ having seen the previous one.
 #### 1. Orient
 
 ```bash
-R=$code_root_dir/Code2/Rust
-C=/home/jonas/Code2/C
+R=$code_root_dir/dev/rs
+C=/home/jonas/dev/c
 
 ls "$C/dwmc/Makefile" "$C/dwmblocksc/Makefile" 2>&1
 cat "$C/dwmc/PORT_STATUS.md" 2>/dev/null
@@ -220,7 +220,7 @@ Reruns are idempotent: scaffolding is created once, finished files are left alon
 
 Each group depends on the ones above it.
 
-**dwmc** (`Code2/C/dwmc`), from `Code2/Rust/dwmr`:
+**dwmc** (`dev/c/dwmc`), from `dev/rs/dwmr`:
 
 1. **Setup** - Makefile, config.mk, LICENSE, README.md, .gitignore, PORT_STATUS.md, the logo
    (see "Setup mode").
@@ -244,7 +244,7 @@ Each group depends on the ones above it.
     section like dwm.1's, pointing at `~/.config/dwmc/config.h`), README complete, the ported unit
     tests, the Xvfb comparison against dwmr, and `~/.config/dwmc/config.h`.
 
-**dwmblocksc** (`Code2/C/dwmblocksc`), from `Code2/Rust/dwmblocksr`, one run:
+**dwmblocksc** (`dev/c/dwmblocksc`), from `dev/rs/dwmblocksr`, one run:
 
 11. Setup (Makefile, config.mk, LICENSE, README.md, .gitignore), `dwmblocks.rs` + `main.rs` ->
     `dwmblocksc.c`, `Config::default()` -> `blocks.def.h`, dwmblocksr's `config/config.toml` ->
@@ -270,7 +270,7 @@ Do not report any of these as missing.
 ## Project layout
 
 ```
-dwmc/                           Code2/Rust/dwmr
+dwmc/                           dev/rs/dwmr
   config.mk                     Cargo.toml [features]: XINERAMAFLAGS etc., like dwm's config.mk
   Makefile                      Makefile (all, test, debug, clean, install, install-config, uninstall)
   LICENSE                       LICENSE (dwm's MIT/X license, with a line for the port)
@@ -288,7 +288,7 @@ dwmc/                           Code2/Rust/dwmr
   transient.c                   examples/transient.rs
   test.c                        the #[cfg(test)] modules that are not about the TOML loader
 
-dwmblocksc/                     Code2/Rust/dwmblocksr
+dwmblocksc/                     dev/rs/dwmblocksr
   config.mk, Makefile, LICENSE, README.md, dwmblocksc.1
   dwmblocksc.c                  src/dwmblocks.rs + src/main.rs + the types and hasbattery/selectblocks of src/config.rs
   blocks.def.h                  Config::default() in src/config.rs
@@ -590,7 +590,7 @@ the same. Concretely:
 ## Verification (every run, before committing)
 
 ```sh
-cd /home/jonas/Code2/C/dwmc
+cd /home/jonas/dev/c/dwmc
 make clean && make                              # gcc, must be warning-free
 make clean && make CC=clang                     # clang, must be warning-free
 make clean && make XINERAMAFLAGS= XINERAMALIBS= # the non-Xinerama variant must build
